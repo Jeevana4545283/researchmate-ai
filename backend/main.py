@@ -5,28 +5,40 @@ from pydantic import BaseModel, Field
 
 from workflow.graph import run_research
 
+
+# Initialize FastAPI application
 app = FastAPI(
     title="ResearchMate AI",
     description="Autonomous Multi-Agent Research Assistant",
     version="2.0.0"
 )
 
-# Frontend connection
+
+# CORS Configuration - Local and Vercel Frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://researchmate-ai-three.vercel.app",
+        "https://researchmate-ai-git-main-jeevanas-projects-2a66c1aa.vercel.app",
+        "https://researchmate-6u1s0sbiu-jeevanas-projects-2a66c1aa.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# Request model
+# Research Request Model
 class ResearchRequest(BaseModel):
-    topic: str = Field(min_length=3, max_length=500)
+    topic: str = Field(
+        min_length=3,
+        max_length=500,
+        description="Enter a research topic"
+    )
 
 
-# Home endpoint
+# Home Endpoint
 @app.get("/")
 def home():
     return {
@@ -36,13 +48,16 @@ def home():
     }
 
 
-# Health endpoint
+# Health Check Endpoint
 @app.get("/health")
 def health():
-    return {"status": "healthy"}
+    return {
+        "status": "healthy",
+        "service": "ResearchMate AI Backend"
+    }
 
 
-# Multi-Agent Research endpoint
+# Multi-Agent Research Endpoint
 @app.post("/research")
 def research(request: ResearchRequest):
 
